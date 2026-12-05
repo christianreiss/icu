@@ -108,7 +108,9 @@ notice() {  # notice <license> <used by> <file>...
 }
 absl=()
 if [ "${NO_AEC:-0}" != 1 ]; then
-    mapfile -t absl < <(find "target/$TARGET/release/build" -maxdepth 6 \
+    # Depth 7: cargo >= 1.100 puts build-script output in build/<crate>/<hash>/out
+    # (older cargo: build/<crate>-<hash>/out, depth 6).
+    mapfile -t absl < <(find "target/$TARGET/release/build" -maxdepth 7 \
         -path '*/out/webrtc-audio-processing/subprojects/abseil-cpp-*/LICENSE' | sort)
     versions=$(printf '%s\n' "${absl[@]}" | sed -n 's|.*/abseil-cpp-\([^/]*\)/LICENSE$|\1|p' | sort -u)
     [ -n "$versions" ] || die "abseil LICENSE not found in the AEC build"

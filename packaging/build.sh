@@ -177,7 +177,7 @@ for d in $DISTS; do
         if grep -q libabsl "$WORK/depends-$d.yaml"; then
             echo "client for $d depends on a libabsl package; abseil must be static" >&2; exit 1
         fi
-        mapfile -t absl < <(find "target/pkg-$d/release/build" -maxdepth 6 \
+        mapfile -t absl < <(find "target/pkg-$d/release/build" -maxdepth 7 \
             -path '*/out/webrtc-audio-processing/subprojects/abseil-cpp-*/LICENSE' | sort)
         absl_versions=$(printf '%s\n' "${absl[@]}" | sed -n 's|.*/abseil-cpp-\([^/]*\)/LICENSE$|\1|p' | sort -u)
         [ -n "$absl_versions" ] || { echo "abseil LICENSE not found in the $d build" >&2; exit 1; }
