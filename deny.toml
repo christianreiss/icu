@@ -126,6 +126,13 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant: unmaintained, merged into zbus 6; only via accesskit_unix" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names: unmaintained, merged into zbus 6; only via accesskit_unix" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: unmaintained, merged into zbus 6; only via accesskit_unix" },
+    # A vulnerability, but not reachable in our builds: curve25519-dalek 4.x
+    # uses its AVX-512 backend only when compiled with a nightly rustc, and
+    # every ICU build (containers, Windows cross build) uses stable rustc.
+    # The fix (>= 5.1.0) does not fit ed25519-dalek 2.x, which comes through
+    # ssh-key (verification of signed updates). Drop this once ssh-key moves
+    # to ed25519-dalek 3 / curve25519-dalek 5. Checked 2026-12-05.
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.x: AVX-512 backend only on nightly; ICU builds with stable rustc" },
 ]
 
 [sources]
