@@ -75,6 +75,7 @@ def build_environment(run_id, dirty):
         env.pop(key, None)
     env.update(ALLOW_DIRTY="1" if dirty else "0", SKIP_TESTS="0", SKIP_SMOKE="0",
                NO_AEC="0", DISTS="fc42 fc43 debian13", SERVER_DISTS="debian12 alma10",
+               DEB_CLIENT_DISTS="ubuntu2404 ubuntu2604 ubuntu2610",
                ICU_BUILD_RUN_ID=run_id, CARGO_TERM_COLOR="never", NO_COLOR="1")
     return env
 

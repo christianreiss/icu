@@ -119,7 +119,7 @@ serves, plus `SHA256SUMS`, its signature and one `BUILDINFO` per build.
 | --- | --- |
 | **Windows 10/11** | `icu-<version>-windows-x86_64-setup.exe` (installs for all users, needs admin rights) or the portable `icu-<version>-windows-x86_64.zip` |
 | **Fedora 42 / 43** | `icu-client-<version>-1.fc42.x86_64.rpm` / `.fc43.x86_64.rpm` |
-| **Debian 13** | `icu_<version>-1+deb13_amd64.deb` |
+| **Debian 13, Ubuntu 24.04 / 26.04 / 26.10** | `icu_<version>-1+deb13_amd64.deb` |
 | **Server on Fedora, AlmaLinux 10+** | `icu-server-<version>-1.x86_64.rpm` |
 | **Server on Debian 12+** | `icu-server_<version>-1_amd64.deb` |
 
@@ -169,7 +169,7 @@ and sound.
 
 ```sh
 sudo dnf install ./icu-client-<version>-1.fc$(rpm -E %fedora).x86_64.rpm   # Fedora
-sudo apt install ./icu_<version>-1+deb13_amd64.deb                         # Debian 13
+sudo apt install ./icu_<version>-1+deb13_amd64.deb                         # Debian 13, Ubuntu 24.04+
 ```
 
 Operations manual: [`deploy/README.md`](deploy/README.md). Server reference,

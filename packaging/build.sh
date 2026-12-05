@@ -12,6 +12,8 @@
 #   RELEASE=1          package release (iteration)
 #   DISTS="fc42 fc43 debian13"        client distros (smoke-tested with the server)
 #   SERVER_DISTS="debian12 alma10"    smoke-tested with the server package only
+#   DEB_CLIENT_DISTS="ubuntu2404 ubuntu2604 ubuntu2610"
+#                      smoke-tested with the server and the Debian 13 client
 #   SKIP_TESTS=1       skip `cargo test --workspace` on the host
 #   SKIP_SMOKE=1       skip packaging/smoke.sh
 #   ALLOW_DIRTY=1      build from a dirty working tree (never for a release:
@@ -19,7 +21,8 @@
 #
 # Needs only podman on the host (plus cargo for the tests). The server is one
 # static musl binary for both formats; the client is built per distro because
-# it links pipewire, libstdc++ and the distro's abseil.
+# it links pipewire and libstdc++, on Fedora also the distro's abseil (the
+# Debian client links abseil statically, see client-debian.Containerfile).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -167,6 +170,26 @@ for d in $DISTS; do
                     printf "  - %s\n" libvulkan1 libxkbcommon0 libwayland-client0 ;;
             esac
         } > "/src/target/pkg/depends-$DIST.yaml"'
+    if [ "$d" = debian13 ]; then
+        # The Debian client links abseil statically (meson wrap of
+        # webrtc-audio-processing, client-debian.Containerfile): no libabsl
+        # package may be a dependency, and abseil's license goes along.
+        if grep -q libabsl "$WORK/depends-$d.yaml"; then
+            echo "client for $d depends on a libabsl package; abseil must be static" >&2; exit 1
+        fi
+        mapfile -t absl < <(find "target/pkg-$d/release/build" -maxdepth 6 \
+            -path '*/out/webrtc-audio-processing/subprojects/abseil-cpp-*/LICENSE' | sort)
+        absl_versions=$(printf '%s\n' "${absl[@]}" | sed -n 's|.*/abseil-cpp-\([^/]*\)/LICENSE$|\1|p' | sort -u)
+        [ -n "$absl_versions" ] || { echo "abseil LICENSE not found in the $d build" >&2; exit 1; }
+        [ "$(echo "$absl_versions" | wc -l)" = 1 ] \
+            || { echo "several abseil builds in target/pkg-$d: ${absl_versions//$'\n'/ }" >&2; exit 1; }
+        {
+            printf '\n%s\n%s\nUsed by:\n  - abseil-cpp %s (through webrtc-audio-processing, statically linked into the Debian client)\n\n' \
+                '------------------------------------------------------------------------------' \
+                'Apache License 2.0 (Apache-2.0)' "$absl_versions"
+            cat "${absl[0]}"
+        } >> "$LICENSES_FILE"
+    fi
 done
 
 # nfpm expands ${VAR} only in a few fields, not in contents paths, so the
@@ -215,6 +238,7 @@ packaging/checksums.sh "$OUT"
 
 if [ "${SKIP_SMOKE:-0}" != 1 ]; then
     VERSION=$VERSION RELEASE=$RELEASE DISTS=$DISTS SERVER_DISTS=${SERVER_DISTS-"debian12 alma10"} \
+        DEB_CLIENT_DISTS=${DEB_CLIENT_DISTS-"ubuntu2404 ubuntu2604 ubuntu2610"} \
         packaging/smoke.sh
 fi
 

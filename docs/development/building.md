@@ -97,6 +97,12 @@ Das gebündelte AEC-Buildskript erwartet `rust-objcopy` unter
 `rust-objcopy` auf das installierte `llvm-objcopy` zeigen; prüfen mit
 `rustc --print sysroot` und `rustc -vV`. Der Build lädt keine zusätzliche
 Abseil-Kopie, wenn die System-Header vorhanden sind.
+Der Debian-Container (`client-debian.Containerfile`) installiert absichtlich
+kein `libabsl-dev`: Dort baut meson das gepinnte Abseil des Wraps und linkt es
+statisch, damit das `.deb` nicht von einem versionierten `libabsl…`-Paket
+abhängt. `packaging/build.sh` bricht ab, wenn doch eines in den Abhängigkeiten
+landet, und `packaging/smoke.sh` installiert das Debian-Paket zusätzlich unter
+Ubuntu (`DEB_CLIENT_DISTS`).
 
 ```sh
 cargo build --locked --release -p icu-client

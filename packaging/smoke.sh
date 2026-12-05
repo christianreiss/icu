@@ -8,9 +8,12 @@
 #   packaging/smoke.sh                         # all distros, version from Cargo.toml
 #   DISTS=debian13 packaging/smoke.sh
 #   DISTS= SERVER_DISTS="debian12 alma10" packaging/smoke.sh   # server only
+#   DISTS= SERVER_DISTS= DEB_CLIENT_DISTS=ubuntu2604 packaging/smoke.sh
 #
 # DISTS get server and client; SERVER_DISTS only the server (the server
 # package is one static binary for every distro, the client is per distro).
+# DEB_CLIENT_DISTS (ubuntu<yymm>) get the server and the Debian 13 client: it
+# links abseil statically, so it does not depend on the release's libabsl.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -18,6 +21,7 @@ VERSION=${VERSION:-$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\
 RELEASE=${RELEASE:-1}
 DISTS=${DISTS-"fc42 fc43 debian13"}
 SERVER_DISTS=${SERVER_DISTS-"debian12 alma10"}
+DEB_CLIENT_DISTS=${DEB_CLIENT_DISTS-"ubuntu2404 ubuntu2604 ubuntu2610"}
 OUT=dist/$VERSION
 
 # Shared by both families; $PREP, $INSTALL, $REINSTALL, $REMOVE are set per distro.
@@ -39,6 +43,7 @@ if [ -n "$CLIENT_PKG" ]; then
     if [ "$CLIENT_NAME" = icu-client ]; then rpm -q icu icu-client; fi
     icu --version
     test "$(ldd /usr/bin/icu | grep -c "not found")" -eq 0
+    if [ "$CLIENT_NAME" = icu ]; then test "$(ldd /usr/bin/icu | grep -c libabsl)" -eq 0; fi
     test -f /usr/share/applications/icu.desktop
     grep -qx "MimeType=application/x-icu;" /usr/share/applications/icu.desktop
     test -f /usr/share/mime/packages/icu.xml
@@ -55,7 +60,7 @@ test ! -e /usr/bin/icu-server && test ! -e /usr/bin/icu-cli && test ! -L /usr/bi
 '
 
 smoke() {  # smoke <dist> <with_client: 0|1>
-    local d=$1 image server client client_name cache env dnf
+    local d=$1 image server client client_name cache env dnf deb_dist v
     printf '\n==> smoke: %s%s\n' "$d" "$([ "$2" = 1 ] || echo ' (server only)')"
     dnf="dnf -y -q --setopt=keepcache=True --setopt=install_weak_deps=False"
     case $d in
@@ -75,11 +80,14 @@ smoke() {  # smoke <dist> <with_client: 0|1>
             # Reproduce the installed Fedora Unicode package alongside our client.
             if [[ "$d" = fc* && "$2" = 1 ]]; then env+=(-e PREP="$dnf install icu"); fi
             ;;
-        debian*)
+        debian*|ubuntu*)
             client_name=icu
-            image=docker.io/library/debian:${d#debian}
+            case $d in
+                debian*) image=docker.io/library/debian:${d#debian}; deb_dist=${d#debian} ;;
+                ubuntu*) v=${d#ubuntu}; image=docker.io/library/ubuntu:${v:0:2}.${v:2}; deb_dist=13 ;;
+            esac
             server=icu-server_${VERSION}-${RELEASE}_amd64.deb
-            client=icu_${VERSION}-${RELEASE}+deb${d#debian}_amd64.deb
+            client=icu_${VERSION}-${RELEASE}+deb${deb_dist}_amd64.deb
             # The image deletes downloaded debs after install; keep them.
             cache=(-v "icu-smoke-apt-${d}":/var/cache/apt/archives)
             env=(-e DEBIAN_FRONTEND=noninteractive
@@ -103,3 +111,4 @@ smoke() {  # smoke <dist> <with_client: 0|1>
 
 for d in $DISTS; do smoke "$d" 1; done
 for d in $SERVER_DISTS; do smoke "$d" 0; done
+for d in $DEB_CLIENT_DISTS; do smoke "$d" 1; done

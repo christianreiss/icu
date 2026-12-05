@@ -1,5 +1,6 @@
 # nfpm config for the ICU client. The binary is distro-specific (dynamic
-# pipewire, libstdc++ and system abseil with its distro soname), so
+# pipewire and libstdc++; Fedora also links the system abseil with its distro
+# soname, the Debian client carries abseil statically), so
 # packaging/build.sh renders this once per distro (${VERSION}, ${RELEASE},
 # ${CLIENT_BIN}, ${LICENSES_FILE}). nfpm does not derive soname dependencies: build.sh appends
 # a `depends:` list per distro (linked libraries from ldd, plus the libraries

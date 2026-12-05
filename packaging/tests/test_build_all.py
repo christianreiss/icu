@@ -49,6 +49,7 @@ if os.environ.get("FAIL_COMPONENT") == component:
     sys.exit(7)
 assert os.environ["SKIP_TESTS"] == os.environ["SKIP_SMOKE"] == os.environ["NO_AEC"] == "0"
 assert os.environ["DISTS"] == "fc42 fc43 debian13"
+assert os.environ["DEB_CLIENT_DISTS"] == "ubuntu2404 ubuntu2604 ubuntu2610"
 assert "CARGO_TARGET_DIR" not in os.environ
 artifacts = [name.replace("0.1.0", version) for name in json.loads((root / "expected.json").read_text())[component]]
 for name in artifacts:
