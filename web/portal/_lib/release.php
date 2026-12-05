@@ -28,9 +28,9 @@ const ICU_CLASSES = [
     ['icu-{v}-windows-x86_64-setup\.exe', 'Windows · Installer', 'client', 'windows', 'setup'],
     ['icu-{v}-windows-x86_64\.zip', 'Windows · Portable ZIP', 'client', 'windows', 'zip'],
     ['icu(?:-client)?-{v}-\d+\.fc(\d+)\.x86_64\.rpm', 'Fedora {n} · RPM', 'client', 'fedora', 'rpm'],
-    ['icu_{v}-\d+\+deb(\d+)_amd64\.deb', 'Debian {n} · DEB', 'client', 'debian', 'deb'],
+    ['icu_{v}-\d+\+deb(\d+)_amd64\.deb', 'Debian {n} · Ubuntu 24.04+ · DEB', 'client', 'debian', 'deb'],
     ['icu-server-{v}-\d+\.x86_64\.rpm', 'Server · RPM (Fedora, AlmaLinux 10+)', 'server', 'linux-rpm', 'rpm'],
-    ['icu-server_{v}-\d+_amd64\.deb', 'Server · DEB (Debian 12+)', 'server', 'linux-deb', 'deb'],
+    ['icu-server_{v}-\d+_amd64\.deb', 'Server · DEB (Debian 12+, Ubuntu 24.04+)', 'server', 'linux-deb', 'deb'],
 ];
 
 final class ReleaseError extends RuntimeException

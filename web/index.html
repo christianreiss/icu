@@ -25,7 +25,7 @@
 <link rel="preload" href="assets/fonts/redhat-text-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=20261120">
 <script src="assets/js/boot.js"></script>
-<script src="assets/js/site.js?v=20261120" defer></script>
+<script src="assets/js/site.js?v=20261206" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Zum Inhalt springen</a>
@@ -86,7 +86,7 @@
         <a class="btn btn-lg" href="#download" id="hero-dl"><svg class="ic"><use href="#i-download"/></svg><span id="hero-dl-label" data-i18n="hero.cta">Download</span></a>
         <a class="btn btn-ghost btn-lg" href="#funktionen"><span data-i18n="hero.cta2">Funktionen ansehen</span><svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
-      <p class="fine reveal"><span id="hero-version">v0.1</span> · <span data-i18n="hero.platforms">Linux (Fedora, Debian) &amp; Windows 10/11</span> · Apache-2.0 · <a href="https://github.com/christianreiss/icu" data-i18n="hero.src">Quellcode</a></p>
+      <p class="fine reveal"><span id="hero-version">v0.1</span> · <span data-i18n="hero.platforms">Linux (Fedora, Debian, Ubuntu) &amp; Windows 10/11</span> · Apache-2.0 · <a href="https://github.com/christianreiss/icu" data-i18n="hero.src">Quellcode</a></p>
     </div>
 
     <div class="stage" id="stage">
@@ -295,7 +295,7 @@
         <p data-i18n="s.1.p">Ein Paket, ein Setup-Dialog. Freigeben musst du nur einen UDP-Port (Vorgabe 4711).</p>
         <div class="code"><button class="copy" type="button" aria-label="Kopieren" data-i18n-attr="aria-label:copy"><svg class="ic"><use href="#i-copy"/></svg></button><pre><code><span class="cm"># Fedora, AlmaLinux 10+</span>
 sudo dnf install ./icu-server-<span class="ver">0.1.4</span>-1.x86_64.rpm
-<span class="cm"># Debian 12+</span>
+<span class="cm"># Debian 12+, Ubuntu 24.04+</span>
 sudo apt install ./icu-server_<span class="ver">0.1.4</span>-1_amd64.deb
 sudo icu-server setup
 sudo systemctl enable --now icu-server
@@ -315,7 +315,7 @@ icu-server invite --ttl 24h --out ~/bob.icu</code></pre></div>
         <p data-i18n="s.3.p">Einladung einfügen oder die Datei ins Fenster ziehen, Namen wählen, „Beitreten“. Der Assistent richtet Mikrofon, Sprechtaste und Klang ein.</p>
         <div class="code"><button class="copy" type="button" aria-label="Kopieren" data-i18n-attr="aria-label:copy"><svg class="ic"><use href="#i-copy"/></svg></button><pre><code><span class="cm"># Fedora 42/43</span>
 sudo dnf install ./icu-client-<span class="ver">0.1.4</span>-1.fc$(rpm -E %fedora).x86_64.rpm
-<span class="cm"># Debian 13</span>
+<span class="cm"># Debian 13, Ubuntu 24.04+</span>
 sudo apt install ./icu_<span class="ver">0.1.4</span>-1+deb13_amd64.deb
 <span class="cm"># Windows: icu-<span class="ver">0.1.4</span>-windows-x86_64-setup.exe</span></code></pre></div>
       </li>

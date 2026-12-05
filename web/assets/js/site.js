@@ -37,7 +37,7 @@ const EN = {
   'hero.tag': 'Room 01 · 1 server · 0 channels',
   'hero.title': 'One crew.<br>One room.<br><em>No&nbsp;noise.</em>',
   'hero.lead': 'ICU is what is left of Mumble and TeamSpeak once you strip out everything a fixed group does not need. In return you get Opus voice quality, echo and noise suppression, a camera overlay for your game and mutual TLS instead of a password.',
-  'hero.cta': 'Download', 'hero.cta2': 'See the features', 'hero.platforms': 'Linux (Fedora, Debian) &amp; Windows 10/11', 'hero.src': 'Source code',
+  'hero.cta': 'Download', 'hero.cta2': 'See the features', 'hero.platforms': 'Linux (Fedora, Debian, Ubuntu) &amp; Windows 10/11', 'hero.src': 'Source code',
   'hero.eye': 'Transmit demo: press and hold', 'hero.tx': 'Transmitting', 'hero.rx': 'Listening', 'hero.hint': '↓ hold the eye = push-to-talk',
   'hero.alt2': 'ICU main window: connected, room list with participants, push-to-talk and control buttons',
   'idx.principle': 'Principle',
@@ -255,10 +255,10 @@ function pkgLabel(f) {
   if (f.kind === 'client') {
     if (f.os === 'windows') return f.format === 'setup' ? rt().winSetup : rt().winZip;
     if (f.os.startsWith('fedora')) return 'Fedora ' + f.os.slice(6);
-    if (f.os.startsWith('debian')) return 'Debian ' + f.os.slice(6);
+    if (f.os.startsWith('debian')) return 'Debian ' + f.os.slice(6) + ' · Ubuntu 24.04+';
   } else {
     if (f.os === 'linux-rpm') return 'Fedora · AlmaLinux 10+';
-    if (f.os === 'linux-deb') return 'Debian 12+';
+    if (f.os === 'linux-deb') return 'Debian 12+ · Ubuntu 24.04+';
   }
   return f.name;
 }
