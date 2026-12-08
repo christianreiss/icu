@@ -40,5 +40,41 @@ back the dependency error.
   ubuntu-resolute. Checked from clean containers: `dnf install icu-client` on
   Fedora 43 and `apt-get install icu` on Ubuntu 26.04 install 0.1.33 and run.
 - No RepoMan target exists for Fedora 42, so the fc42 client package is only
-  on icu.uggs.io and GitHub. Fedora 44 and 45 have no client package
-  (the client is built for fc42 and fc43 only).
+  on icu.uggs.io and GitHub. Fedora 44 has no client package. Fedora 45
+  got one on 2026-12-08 (next section).
+
+## Fedora 45 client rebuild (2026-12-08)
+
+biest was to be upgraded from Fedora 43 to 45. The installed
+`icu-client-0.1.33-1.fc43` requires the Fedora 43 abseil sonames
+(`libabsl_*.so.2508.0.0`), and RepoMan had no client for Fedora 45, so the
+upgrade would have removed the client. The fc45 package is a rebuild of the
+unchanged tag source, not a new release:
+
+- Built from `v0.1.33` (`027b4be`) in a separate worktree with
+  `DISTS=fc45 SERVER_DISTS= DEB_CLIENT_DISTS= SKIP_TESTS=1 ALLOW_DIRTY=1
+  packaging/build.sh`. The build image is `fedora:45` (rustc 1.100.0 from
+  Fedora). The smoke test installed the package in a clean Fedora 45
+  container and passed.
+- `cargo deny` failed on three serde_json 1.0.151 advisories published after
+  the release (RUSTSEC-2026-0649, -0650, -0659). They concern the tag's
+  `Cargo.lock`, so the published 0.1.33 packages carry them too. For this
+  rebuild only, the three IDs were added to `deny.toml` in the throwaway
+  worktree (BUILDINFO says DIRTY). That change is **not** in the repository,
+  so the next `./build.sh` fails at the deny step until serde_json is updated.
+- Host tests (`cargo test --workspace`) did not run for this rebuild.
+- Compared with the fc43 package, only the abseil requirements differ
+  (Fedora 45's `libabsl_*.so.2605.0.0`, abseil-cpp 20260526, plus
+  `libabsl_throw_delegate`). Files and scriptlets are identical.
+- Signed with A9DEE75D (the key RepoMan accepts for `fedora-45-x86-64`) and
+  published to RepoMan project `icu`, target `fedora-45-x86-64`. That was job
+  `4bc974b1dc369b1bd98b3e9590fec676` and artifact
+  `7ca2414c7c117007e8e0bcc3d71c8d82`, `icu-client-0.1.33-1.fc45.x86_64.rpm`,
+  sha256 `8f7a18ee2fbbf961c2e03922d08568fc168d067a41ed30ebd6bdd6b5d35d4c70`.
+  The public download has the same digest.
+- Checked afterwards: `dnf5 repoquery --releasever=45 --repo=uggs` lists
+  it, every requirement has a provider in Fedora 45's `fedora`/`updates`, and
+  `dnf install icu-client` from repo.uggs.io in a clean `fedora:45`
+  container installs and runs `icu --version`.
+- The fc45 package is not on icu.uggs.io or GitHub. `packaging/build.sh`
+  still defaults to fc42 and fc43.
